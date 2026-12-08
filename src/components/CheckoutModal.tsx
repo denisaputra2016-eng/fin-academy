@@ -111,6 +111,11 @@ export function CheckoutModal({ program, onClose }: CheckoutModalProps) {
                   ? "ke Database Supabase"
                   : "(Mode Demo Lokal)"}
               </span>
+              {result.fallbackReason && (
+                <span className="mt-1 block text-xs text-rose-600">
+                  Info: {result.fallbackReason}
+                </span>
+              )}
               . Silakan lanjutkan konfirmasi pembayaran via WhatsApp Admin.
             </p>
 

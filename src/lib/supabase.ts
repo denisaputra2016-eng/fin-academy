@@ -48,6 +48,7 @@ export interface OrderResult {
   invoiceCode: string;
   persistedTo: "supabase" | "local";
   createdAt: string;
+  fallbackReason?: string;
 }
 
 export async function createOrder(
@@ -57,32 +58,44 @@ export async function createOrder(
   const createdAt = new Date().toISOString();
   const supabase = getSupabaseClient();
 
-  if (supabase) {
-    const { error } = await supabase.from("orders").insert({
-      invoice_code: invoiceCode,
-      program_id: payload.programId,
-      program_name: payload.programName,
-      package_type: payload.packageType,
-      learning_mode: payload.learningMode,
-      schedule_pref: payload.schedulePref,
-      parent_name: payload.parentName,
-      whatsapp: payload.whatsapp,
-      email: payload.email || null,
-      student_name: payload.studentName,
-      student_age: payload.studentAge,
-      student_grade: payload.studentGrade,
-      notes: payload.notes || null,
-      total_amount: payload.totalAmount,
-      status: "pending_payment",
-    });
-
-    if (!error) {
-      return { invoiceCode, persistedTo: "supabase", createdAt };
-    }
-    console.warn("Supabase insert order fallback:", error.message);
+  if (!supabase) {
+    return {
+      invoiceCode,
+      persistedTo: "local",
+      createdAt,
+      fallbackReason: "Env NEXT_PUBLIC_SUPABASE_URL / ANON_KEY belum terbaca saat build Vercel",
+    };
   }
 
-  return { invoiceCode, persistedTo: "local", createdAt };
+  const { error } = await supabase.from("orders").insert({
+    invoice_code: invoiceCode,
+    program_id: payload.programId,
+    program_name: payload.programName,
+    package_type: payload.packageType,
+    learning_mode: payload.learningMode,
+    schedule_pref: payload.schedulePref,
+    parent_name: payload.parentName,
+    whatsapp: payload.whatsapp,
+    email: payload.email || null,
+    student_name: payload.studentName,
+    student_age: payload.studentAge,
+    student_grade: payload.studentGrade,
+    notes: payload.notes || null,
+    total_amount: payload.totalAmount,
+    status: "pending_payment",
+  });
+
+  if (!error) {
+    return { invoiceCode, persistedTo: "supabase", createdAt };
+  }
+  console.warn("Supabase insert order fallback:", error.message);
+
+  return {
+    invoiceCode,
+    persistedTo: "local",
+    createdAt,
+    fallbackReason: error.message,
+  };
 }
 
 export interface CreateTrialPayload {
