@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Code2, Menu, Presentation, Sparkles, X } from "lucide-react";
+import { Code2, Menu, X } from "lucide-react";
 import { useState } from "react";
 
 export function Navbar() {
@@ -37,20 +37,6 @@ export function Navbar() {
           <a href="#trial" className="transition hover:text-blue-600">
             Free Trial
           </a>
-          <Link
-            href="/studio-konten"
-            className="flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1.5 text-amber-700 transition hover:bg-amber-100"
-          >
-            <Sparkles className="h-4 w-4" />
-            Studio Konten
-          </Link>
-          <Link
-            href="/presentasi"
-            className="flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-blue-700 transition hover:bg-blue-100"
-          >
-            <Presentation className="h-4 w-4" />
-            Slide Portofolio
-          </Link>
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
@@ -87,20 +73,6 @@ export function Navbar() {
             <a href="#trial" onClick={() => setOpen(false)}>
               Daftar Free Trial
             </a>
-            <Link
-              href="/studio-konten"
-              onClick={() => setOpen(false)}
-              className="text-amber-700"
-            >
-              Studio Konten &amp; Meta Ads
-            </Link>
-            <Link
-              href="/presentasi"
-              onClick={() => setOpen(false)}
-              className="text-blue-700"
-            >
-              Slide Portofolio Uji Kompetensi
-            </Link>
           </div>
         </div>
       )}

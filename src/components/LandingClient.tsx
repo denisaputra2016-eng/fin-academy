@@ -449,21 +449,8 @@ export function LandingClient({ programs }: { programs: ProgramItem[] }) {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/studio-konten"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-100 px-4 py-2 text-xs font-bold text-amber-900 hover:bg-amber-200"
-            >
-              <Sparkles className="h-4 w-4" />
-              3 Konten Medsos &amp; 1 Iklan Meta Ads
-            </Link>
-            <Link
-              href="/presentasi"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
-            >
-              <Presentation className="h-4 w-4" />
-              Buka Slide Portofolio Uji Kompetensi
-            </Link>
+          <div className="text-xs text-slate-500">
+            &copy; {new Date().getFullYear()} {BRAND.name} ({BRAND.fullName}). All rights reserved.
           </div>
         </div>
       </footer>
