@@ -39,6 +39,12 @@ export function Navbar() {
           <a href="#trial" className="transition hover:text-blue-600">
             Free Trial
           </a>
+          <Link
+            href="/portal"
+            className="rounded-lg bg-blue-50 px-3 py-1.5 text-blue-700 transition hover:bg-blue-100"
+          >
+            Portal Orang Tua
+          </Link>
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
@@ -75,6 +81,13 @@ export function Navbar() {
             <a href="#trial" onClick={() => setOpen(false)}>
               Daftar Free Trial
             </a>
+            <Link
+              href="/portal"
+              onClick={() => setOpen(false)}
+              className="text-blue-700"
+            >
+              Portal Orang Tua (Login)
+            </Link>
           </div>
         </div>
       )}

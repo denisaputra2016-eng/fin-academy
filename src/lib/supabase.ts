@@ -1,7 +1,9 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import {
+  OrderHistoryItem,
   PROGRAMS,
   ProgramItem,
+  SAMPLE_ORDERS,
   SAMPLE_PROGRESS,
   StudentProgressItem,
 } from "./data";
@@ -63,7 +65,8 @@ export async function createOrder(
       invoiceCode,
       persistedTo: "local",
       createdAt,
-      fallbackReason: "Env NEXT_PUBLIC_SUPABASE_URL / ANON_KEY belum terbaca saat build Vercel",
+      fallbackReason:
+        "Env NEXT_PUBLIC_SUPABASE_URL / ANON_KEY belum terbaca saat build Vercel",
     };
   }
 
@@ -176,9 +179,10 @@ export async function fetchPrograms(): Promise<ProgramItem[]> {
 }
 
 export async function fetchStudentProgress(
-  studentCode: string
+  query: string
 ): Promise<StudentProgressItem | null> {
-  const normalized = studentCode.trim().toUpperCase();
+  const normalized = query.trim().toUpperCase();
+  const cleanPhone = query.replace(/\D/g, "");
   const supabase = getSupabaseClient();
 
   if (supabase) {
@@ -189,9 +193,17 @@ export async function fetchStudentProgress(
       .maybeSingle();
 
     if (!error && data) {
+      const sampleMatch = SAMPLE_PROGRESS.find(
+        (s) => s.studentCode === data.student_code
+      );
       return {
         studentCode: data.student_code,
         studentName: data.student_name,
+        photoUrl: sampleMatch?.photoUrl || "/images/real-showcase.jpg",
+        studentAge: sampleMatch?.studentAge || 9,
+        studentGrade: sampleMatch?.studentGrade || "SD",
+        parentName: sampleMatch?.parentName || "Orang Tua Siswa",
+        whatsapp: sampleMatch?.whatsapp || "081234567890",
         programName: data.program_name,
         learningMode: data.learning_mode,
         currentLevel: data.current_level,
@@ -199,14 +211,92 @@ export async function fetchStudentProgress(
         badges: data.badges || [],
         monthLabel: data.month_label,
         projectTitle: data.project_title,
+        phenomenalWork:
+          sampleMatch?.phenomenalWork || data.project_summary,
         projectSummary: data.project_summary,
+        strengths: sampleMatch?.strengths || [
+          "Antusias dan aktif bertanya saat praktik coding.",
+        ],
+        improvements: sampleMatch?.improvements || [
+          "Terus berlatih debugging mandiri setiap pekan.",
+        ],
         mentorNote: data.mentor_note,
         attendanceRate: data.attendance_rate,
+        monthlyHistory: sampleMatch?.monthlyHistory || [
+          {
+            month: data.month_label,
+            topic: data.project_title,
+            achievement: data.project_summary,
+            score: "92 / 100 (Sangat Baik)",
+          },
+        ],
       };
     }
   }
 
   return (
-    SAMPLE_PROGRESS.find((item) => item.studentCode === normalized) || null
+    SAMPLE_PROGRESS.find(
+      (item) =>
+        item.studentCode === normalized ||
+        (cleanPhone.length >= 6 &&
+          item.whatsapp.replace(/\D/g, "").endsWith(cleanPhone.slice(-8)))
+    ) || null
   );
+}
+
+export async function fetchOrdersByWhatsappOrStudent(
+  whatsappOrCode: string
+): Promise<OrderHistoryItem[]> {
+  const cleanPhone = whatsappOrCode.replace(/\D/g, "");
+  const normalizedCode = whatsappOrCode.trim().toUpperCase();
+
+  // Cari nomor WA dari sample student jika user login pakai kode siswa
+  const matchedStudent = SAMPLE_PROGRESS.find(
+    (s) => s.studentCode === normalizedCode
+  );
+  const targetPhone = matchedStudent
+    ? matchedStudent.whatsapp.replace(/\D/g, "")
+    : cleanPhone;
+
+  const supabase = getSupabaseClient();
+  const results: OrderHistoryItem[] = [];
+
+  if (supabase && targetPhone.length >= 6) {
+    const { data, error } = await supabase
+      .from("orders")
+      .select("*")
+      .ilike("whatsapp", `%${targetPhone.slice(-8)}%`)
+      .order("created_at", { ascending: false });
+
+    if (!error && data && data.length > 0) {
+      for (const row of data) {
+        results.push({
+          invoiceCode: row.invoice_code,
+          programName: row.program_name,
+          packageType: row.package_type,
+          learningMode: row.learning_mode,
+          schedulePref: row.schedule_pref,
+          parentName: row.parent_name,
+          whatsapp: row.whatsapp,
+          studentName: row.student_name,
+          studentGrade: row.student_grade,
+          totalAmount: row.total_amount,
+          status:
+            row.status === "pending_payment"
+              ? "Menunggu Pembayaran"
+              : row.status,
+          createdAt: row.created_at,
+        });
+      }
+    }
+  }
+
+  // Gabungkan dengan sample orders bila cocok dengan akun demo
+  const sampleMatches = SAMPLE_ORDERS.filter(
+    (o) =>
+      targetPhone.length >= 6 &&
+      o.whatsapp.replace(/\D/g, "").endsWith(targetPhone.slice(-8))
+  );
+
+  return [...results, ...sampleMatches];
 }

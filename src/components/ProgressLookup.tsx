@@ -1,9 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Award, CheckCircle, Loader2, Search, Trophy, Zap } from "lucide-react";
+import {
+  Award,
+  CheckCircle,
+  FileText,
+  Loader2,
+  Search,
+  Trophy,
+  Zap,
+} from "lucide-react";
 import { SAMPLE_PROGRESS, StudentProgressItem } from "@/lib/data";
 import { fetchStudentProgress } from "@/lib/supabase";
+import { StudentReportModal } from "./StudentReportModal";
 
 export function ProgressLookup() {
   const [code, setCode] = useState("FIN-2026-001");
@@ -12,6 +21,7 @@ export function ProgressLookup() {
     SAMPLE_PROGRESS[0]
   );
   const [notFound, setNotFound] = useState(false);
+  const [openReport, setOpenReport] = useState(false);
 
   const handleLookup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -137,40 +147,58 @@ export function ProgressLookup() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-100 bg-slate-50 p-5 lg:col-span-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
-                Proyek {progress.monthLabel}
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {progress.badges.map((badge) => (
-                  <span
-                    key={badge}
-                    className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800"
-                  >
-                    <Award className="h-3 w-3" />
-                    {badge}
-                  </span>
-                ))}
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-100 bg-slate-50 p-5 lg:col-span-2">
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+                  Proyek {progress.monthLabel}
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {progress.badges.map((badge) => (
+                    <span
+                      key={badge}
+                      className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800"
+                    >
+                      <Award className="h-3 w-3" />
+                      {badge}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <h5 className="mt-2 text-lg font-extrabold text-slate-900">
+                {progress.projectTitle}
+              </h5>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                {progress.projectSummary}
+              </p>
+              <div className="mt-4 rounded-xl border border-blue-100 bg-white p-3.5">
+                <span className="text-xs font-bold text-slate-500">
+                  Catatan Mentor:
+                </span>
+                <p className="mt-0.5 text-sm italic text-slate-700">
+                  &ldquo;{progress.mentorNote}&rdquo;
+                </p>
               </div>
             </div>
-            <h5 className="mt-2 text-lg font-extrabold text-slate-900">
-              {progress.projectTitle}
-            </h5>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-              {progress.projectSummary}
-            </p>
-            <div className="mt-4 rounded-xl border border-blue-100 bg-white p-3.5">
-              <span className="text-xs font-bold text-slate-500">
-                Catatan Mentor:
-              </span>
-              <p className="mt-0.5 text-sm italic text-slate-700">
-                &ldquo;{progress.mentorNote}&rdquo;
-              </p>
+
+            <div className="mt-4 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setOpenReport(true)}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-700 px-5 py-2.5 text-xs font-extrabold text-white shadow-md shadow-blue-600/20 transition hover:brightness-110"
+              >
+                <FileText className="h-4 w-4" />
+                Lihat Rapor Lengkap (Popup &amp; Cetak PDF)
+              </button>
             </div>
           </div>
         </div>
       )}
+
+      <StudentReportModal
+        student={openReport ? progress : null}
+        onClose={() => setOpenReport(false)}
+      />
     </div>
   );
 }
