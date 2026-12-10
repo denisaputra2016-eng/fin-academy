@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Code2, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useState } from "react";
 
 export function Navbar() {
@@ -11,9 +11,11 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-blue-100 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-md shadow-blue-600/20">
-            <Code2 className="h-6 w-6" />
-          </div>
+          <img
+            src="/images/logo-fin-asli.jpg"
+            alt="Logo FIN Academy"
+            className="h-10 w-10 rounded-xl border border-blue-100 bg-white object-contain p-0.5 shadow-sm"
+          />
           <div>
             <span className="block text-lg font-extrabold tracking-tight text-slate-900">
               FIN <span className="text-blue-600">Academy</span>

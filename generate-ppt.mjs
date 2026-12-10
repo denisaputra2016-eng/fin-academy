@@ -3,7 +3,7 @@ import PptxGenJS from "pptxgenjs";
 const pptx = new PptxGenJS();
 pptx.layout = "LAYOUT_WIDE"; // 13.333 x 7.5 in (16:9)
 pptx.author = "FIN Academy";
-pptx.company = "FIN Academy - Fun & Innovative Coding";
+pptx.company = "FIN Academy - Fun and Innovative Coding";
 pptx.title = "Portofolio Uji Kompetensi Spesialis Pemasaran Digital - FIN Academy";
 
 const C = {
@@ -25,7 +25,7 @@ const C = {
 
 const IMG = {
   hero: "public/images/hero-kids-coding.jpg",
-  logo: "public/images/logo-fin-academy.jpg",
+  logo: "public/images/logo-fin-asli.jpg",
   kurikulum: "public/images/kurikulum-iot-coding.jpg",
   showcase: "public/images/showcase-project-anak.jpg",
 };
